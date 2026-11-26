@@ -1173,7 +1173,7 @@ export const ReaderWorkspace: React.FC<ReaderWorkspaceProps> = ({
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <h4 className="font-serif text-base font-bold text-slate-900 dark:text-white">{t.deleteDocTitle}</h4>
+            <h2 className="font-serif text-base font-bold text-slate-900 dark:text-white">{t.deleteDocTitle}</h2>
             <p className="mt-2 text-xs text-slate-500">«{getDocTitle(document, uiLang)}» {t.deleteDocConfirm}</p>
             <div className="mt-5 flex justify-end gap-2">
               <button onClick={() => setShowDeleteConfirm(false)} className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">{t.cancel}</button>

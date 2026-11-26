@@ -967,6 +967,19 @@ app.post('/api/import-url', async (req: Request, res: Response) => {
 });
 
 // -------------------------------------------------------------
+// Contact Form Submission Endpoint
+// -------------------------------------------------------------
+app.post('/api/contact', (req: Request, res: Response) => {
+  const { name, email, subject, message } = req.body || {};
+  if (!name || typeof name !== 'string' || !name.trim() || !email || typeof email !== 'string' || !email.includes('@') || !message || typeof message !== 'string' || !message.trim()) {
+    res.status(400).json({ error: 'Name, valid email, and message are required.' });
+    return;
+  }
+  console.log(`[Contact] ${subject || 'General'} from ${name.trim()} <${email.trim()}>`);
+  res.json({ ok: true });
+});
+
+// -------------------------------------------------------------
 // Direct routes for Google AdSense compliance pages & ads.txt
 // -------------------------------------------------------------
 const servePublicPage = (fileName: string) => (_req: Request, res: Response) => {

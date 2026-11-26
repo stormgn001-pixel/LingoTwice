@@ -248,6 +248,19 @@
       gap: 1.5rem;
     }
 
+    .section-heading {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+    }
+
+    .contact-info .section-heading {
+      margin-bottom: 0;
+      font-size: 1.15rem;
+    }
+
     .info-item h3 {
       font-size: 0.95rem;
       font-weight: 700;
@@ -387,6 +400,7 @@
       <div class="contact-layout">
         <!-- Form Column -->
         <div>
+          <h2 class="section-heading">Send Us a Message</h2>
           <form id="contactForm" onsubmit="handleContactSubmit(event)">
             <div class="form-group">
               <label for="name">Your Name *</label>
@@ -421,6 +435,7 @@
 
         <!-- Info Sidebar Column -->
         <div class="contact-info">
+          <h2 class="section-heading">Contact Information</h2>
           <div class="info-item">
             <h3>Direct Email</h3>
             <p><a href="mailto:support@lingotwice.com">support@lingotwice.com</a></p>

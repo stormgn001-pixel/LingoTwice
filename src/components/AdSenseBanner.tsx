@@ -1,5 +1,23 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+
+export const ADSENSE_PUB_STORAGE_KEY = 'lingotwice_adsense_pub_id';
+export const ADSENSE_SLOT_STORAGE_KEY = 'lingotwice_adsense_slot_id';
+
+export const normalizeAdSensePubId = (raw: string): string => {
+  const cleaned = raw.trim().replace(/\s+/g, '');
+  if (!cleaned) return '';
+  if (/^ca-pub-\d{10,20}$/i.test(cleaned)) {
+    return cleaned.toLowerCase();
+  }
+  if (/^pub-\d{10,20}$/i.test(cleaned)) {
+    return `ca-${cleaned.toLowerCase()}`;
+  }
+  if (/^\d{10,20}$/.test(cleaned)) {
+    return `ca-pub-${cleaned}`;
+  }
+  return '';
+};
 
 interface AdSenseBannerProps {
   pubId?: string;
@@ -8,9 +26,48 @@ interface AdSenseBannerProps {
 
 export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
   pubId,
-  slotId = '7890123456',
+  slotId,
 }) => {
-  const effectivePubId = pubId || (typeof window !== 'undefined' ? localStorage.getItem('lingotwice_adsense_pub_id') : null);
+  const [storedPubId, setStoredPubId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return localStorage.getItem(ADSENSE_PUB_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  const [storedSlotId, setStoredSlotId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return localStorage.getItem(ADSENSE_SLOT_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const handleAdSenseUpdate = () => {
+      try {
+        setStoredPubId(localStorage.getItem(ADSENSE_PUB_STORAGE_KEY));
+        setStoredSlotId(localStorage.getItem(ADSENSE_SLOT_STORAGE_KEY));
+      } catch {}
+    };
+    window.addEventListener('lingotwice:adsense-updated', handleAdSenseUpdate);
+    return () => window.removeEventListener('lingotwice:adsense-updated', handleAdSenseUpdate);
+  }, []);
+
+  const effectivePubId =
+    pubId ||
+    storedPubId ||
+    ((import.meta as any).env?.VITE_ADSENSE_PUB_ID as string | undefined) ||
+    '';
+
+  const effectiveSlotId =
+    slotId ||
+    storedSlotId ||
+    ((import.meta as any).env?.VITE_ADSENSE_SLOT_ID as string | undefined) ||
+    '7890123456';
 
   useEffect(() => {
     if (effectivePubId) {
@@ -31,7 +88,7 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
         console.warn('AdSense render error:', err);
       }
     }
-  }, [effectivePubId]);
+  }, [effectivePubId, effectiveSlotId]);
 
   if (!effectivePubId) {
     return (
@@ -56,7 +113,7 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
         className="adsbygoogle"
         style={{ display: 'block', minHeight: '90px' }}
         data-ad-client={effectivePubId}
-        data-ad-slot={slotId}
+        data-ad-slot={effectiveSlotId}
         data-ad-format="auto"
         data-full-width-responsive="true"
       />

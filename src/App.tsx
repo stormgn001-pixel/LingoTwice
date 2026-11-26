@@ -410,6 +410,26 @@ export default function App() {
     documents.find((d) => d.id === activeDocId) || documents[0] || SAMPLE_DOCUMENTS[0];
 
   const t = getTranslation(preferences.uiLang);
+  const activeSeo =
+    SEO_DATA_MAP[preferences.uiLang as keyof typeof SEO_DATA_MAP] || SEO_DATA_MAP.ru;
+
+  const handleSwitchUiLanguage = (lang: InterfaceLanguage) => {
+    const newTargetLang =
+      lang === 'ru'
+        ? (preferences.targetLang && preferences.targetLang !== 'ru' ? preferences.targetLang : 'en')
+        : 'ru';
+    setPreferences((prev) => ({ ...prev, uiLang: lang, targetLang: newTargetLang }));
+    if (activeDocument && isBuiltInDoc(activeDocument)) {
+      handleChangeLanguages(activeDocument.id, lang, newTargetLang);
+      handleRetranslateDocument(activeDocument.id, newTargetLang);
+    }
+    if (typeof window !== 'undefined' && !window.location.pathname.endsWith('.html')) {
+      const targetPath = `/${lang}/`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+  };
 
   // Handle word selection and vocabulary lookup
   const handleWordClick = async (word: string, contextSentence: string) => {
@@ -763,6 +783,34 @@ export default function App() {
         theme={preferences.theme}
       />
 
+      {/* Visible localized H1 topic strip for main reading/review views */}
+      {(currentView === 'read' || currentView === 'review') && !isDistractionFree && (
+        <div
+          className={`shrink-0 border-b px-3 py-1 sm:px-6 flex items-center justify-between gap-3 transition-colors ${
+            preferences.theme === 'sepia'
+              ? 'bg-[#efe8d7] border-[#dfd5c0] text-[#2b2118]'
+              : preferences.theme === 'dark'
+              ? 'bg-slate-900/60 border-slate-800/80 text-slate-100'
+              : 'bg-slate-50 border-slate-200 text-slate-900'
+          }`}
+        >
+          <h1 className="font-serif text-xs sm:text-sm font-bold tracking-tight truncate">
+            {activeSeo.h1}
+          </h1>
+          <span
+            className={`hidden md:inline text-[11px] truncate ${
+              preferences.theme === 'sepia'
+                ? 'text-[#6b5845]'
+                : preferences.theme === 'dark'
+                ? 'text-slate-400'
+                : 'text-slate-500'
+            }`}
+          >
+            {activeSeo.subtitle}
+          </span>
+        </div>
+      )}
+
       {/* Main Content Area */}
       <main className="flex-1 min-h-0 w-full overflow-hidden relative">
         {currentView === 'read' && (
@@ -875,6 +923,118 @@ export default function App() {
         )}
       </main>
 
+      {/* Visible SEO Language Switcher & Info Links Footer */}
+      {!(isDistractionFree && currentView === 'read') && (
+        <footer
+          className={`shrink-0 border-t px-3 py-1.5 sm:px-6 text-[11px] transition-colors ${
+            preferences.theme === 'sepia'
+              ? 'bg-[#eae3d2] border-[#dfd5c0] text-[#5c4c3b]'
+              : preferences.theme === 'dark'
+              ? 'bg-slate-950 border-slate-800 text-slate-400'
+              : 'bg-white border-slate-200 text-slate-600'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar sm:flex-wrap">
+            <nav aria-label="Language versions" className="flex items-center gap-x-2.5 gap-y-1 whitespace-nowrap sm:flex-wrap">
+              {SEO_LANGUAGES_LIST.map((lang) => {
+                const isActiveLang = preferences.uiLang === lang;
+                const langInfo = SEO_DATA_MAP[lang];
+                return (
+                  <a
+                    key={lang}
+                    href={`/${lang}/`}
+                    hrefLang={lang}
+                    lang={lang}
+                    aria-current={isActiveLang ? 'page' : undefined}
+                    title={langInfo.name}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        handleSwitchUiLanguage(lang);
+                      }
+                    }}
+                    className={`transition-colors hover:underline ${
+                      isActiveLang
+                        ? preferences.theme === 'sepia'
+                          ? 'font-bold text-amber-800 underline'
+                          : preferences.theme === 'dark'
+                          ? 'font-bold text-amber-400 underline'
+                          : 'font-bold text-amber-700 underline'
+                        : preferences.theme === 'sepia'
+                        ? 'hover:text-[#2b2118]'
+                        : preferences.theme === 'dark'
+                        ? 'hover:text-slate-200'
+                        : 'hover:text-slate-900'
+                    }`}
+                  >
+                    {langInfo.nativeName}
+                  </a>
+                );
+              })}
+            </nav>
+            <nav
+              aria-label="Site information"
+              className={`flex items-center gap-3 shrink-0 whitespace-nowrap border-l pl-3 ${
+                preferences.theme === 'sepia'
+                  ? 'border-[#d4c6a6]'
+                  : preferences.theme === 'dark'
+                  ? 'border-slate-800'
+                  : 'border-slate-200'
+              }`}
+            >
+              <a
+                href="/about.html"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    setCurrentView('about');
+                  }
+                }}
+                className="hover:underline"
+              >
+                {t.navAbout || 'About'}
+              </a>
+              <a
+                href="/contact.html"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    setCurrentView('contact');
+                  }
+                }}
+                className="hover:underline"
+              >
+                {t.navContact || 'Contact'}
+              </a>
+              <a
+                href="/privacy.html"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    setCurrentView('privacy');
+                  }
+                }}
+                className="hover:underline"
+              >
+                {t.navPrivacy || 'Privacy'}
+              </a>
+              <a
+                href="/terms.html"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    setCurrentView('terms');
+                  }
+                }}
+                className="hover:underline"
+              >
+                {t.navTerms || 'Terms'}
+              </a>
+            </nav>
+          </div>
+        </footer>
+      )}
+
       {/* Floating Word Lookup Card */}
       <VocabularyCard
         lookup={activeLookup}
@@ -953,8 +1113,25 @@ export default function App() {
         isOpen={showOnboarding}
         onClose={() => setShowOnboarding(false)}
         uiLang={preferences.uiLang}
+        targetLang={activeDocument?.targetLang || preferences.targetLang}
+        theme={preferences.theme}
         onSelectLanguage={(lang) => {
-          setPreferences((prev) => ({ ...prev, uiLang: lang }));
+          const nextTargetLang =
+            lang === 'ru'
+              ? (preferences.targetLang && preferences.targetLang !== 'ru' ? preferences.targetLang : 'en')
+              : 'ru';
+          setPreferences((prev) => ({ ...prev, uiLang: lang, targetLang: nextTargetLang }));
+          if (activeDocument && isBuiltInDoc(activeDocument)) {
+            handleChangeLanguages(activeDocument.id, activeDocument.sourceLang, nextTargetLang);
+            handleRetranslateDocument(activeDocument.id, nextTargetLang);
+          }
+        }}
+        onSelectTargetLanguage={(newTargetLang) => {
+          setPreferences((prev) => ({ ...prev, targetLang: newTargetLang }));
+          if (activeDocument && isBuiltInDoc(activeDocument)) {
+            handleChangeLanguages(activeDocument.id, activeDocument.sourceLang, newTargetLang);
+            handleRetranslateDocument(activeDocument.id, newTargetLang);
+          }
         }}
       />
 

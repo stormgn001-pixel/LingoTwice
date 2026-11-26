@@ -1023,7 +1023,7 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({ page, onBack, uiLang
               {formSubmitted ? (
                 <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-6 text-center text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
                   <CheckCircle className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-                  <h3 className="font-bold text-base">{t.successTitle}</h3>
+                  <h2 className="font-bold text-base">{t.successTitle}</h2>
                   <p className="text-xs mt-1">{t.successDesc}</p>
                   <button
                     onClick={() => setFormSubmitted(false)}
@@ -1102,7 +1102,7 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({ page, onBack, uiLang
               )}
 
               <div className="border-t border-slate-100 pt-6 dark:border-slate-800 space-y-2">
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">{t.directContact}</h3>
+                <h2 className="font-bold text-sm text-slate-900 dark:text-white">{t.directContact}</h2>
                 <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2">
                   <Mail className="h-4 w-4 text-amber-600" />
                   <span>Email: <strong>support@lingotwice.com</strong></span>

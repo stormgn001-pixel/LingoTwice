@@ -244,7 +244,7 @@ async function runTests() {
     const t = getTranslation(lang as any);
     assert(t.methodGuide && t.methodGuide.length > 0, `Missing methodGuide for ${lang}`);
     assert(t.offlineNotice && t.offlineNotice.length > 0, `Missing offlineNotice for ${lang}`);
-    assert(t.cryptoPayTitle && t.cryptoPayTitle.length > 0, `Missing cryptoPayTitle for ${lang}`);
+    assert(t.adsenseTitle && t.adsenseTitle.length > 0, `Missing adsenseTitle for ${lang}`);
   }
   assert.strictEqual(getTranslation('de').methodGuide, EXTRA_TRANSLATIONS.de.methodGuide, 'German UI must use German methodGuide');
   console.log('[PASS] All 17 languages have complete UI & extra translations with zero Russian leaks into non-RU locales.');

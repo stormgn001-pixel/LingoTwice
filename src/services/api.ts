@@ -253,5 +253,29 @@ export const apiService = {
       if (res.ok) return await res.json();
     } catch {}
     return null;
-  }
+  },
+
+  /**
+   * Submit contact form message
+   */
+  async sendContactMessage(payload: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }): Promise<{ ok: boolean }> {
+    const baseUrl = this.getBaseUrl();
+    const res = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to send message.');
+    }
+
+    return await res.json();
+  },
 };

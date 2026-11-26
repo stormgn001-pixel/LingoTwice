@@ -484,6 +484,7 @@ ${JSON.stringify(jsonLd, null, 2)}
           <a href="/about.html" style="color:#94a3b8;text-decoration:none;">О сервисе</a>
           <a href="/contact.html" style="color:#94a3b8;text-decoration:none;">Контакты</a>
           <a href="/privacy.html" style="color:#94a3b8;text-decoration:none;">Конфиденциальность</a>
+          <a href="/terms.html" style="color:#94a3b8;text-decoration:none;">Условия</a>
         </nav>
       </header>
 

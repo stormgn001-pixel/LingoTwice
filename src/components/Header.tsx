@@ -41,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   const t = getTranslation(uiLang);
   const { user, signIn, signOut } = useAuthActions();
   const navRef = useRef<HTMLElement>(null);
-  const activeTabRef = useRef<HTMLButtonElement>(null);
+  const activeTabRef = useRef<HTMLElement | null>(null);
 
   // Track scroll position to show gradient indicators if needed
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -151,8 +151,14 @@ export const Header: React.FC<HeaderProps> = ({
     <header className={`shrink-0 sticky top-0 z-30 w-full flex items-center justify-between gap-2 sm:gap-6 border-b px-3 py-1.5 sm:px-6 sm:py-2 backdrop-blur-md select-none transition-colors ${headerBgClass}`}>
       {/* Zone 1: Wordmark with 3D Book Logo */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          onClick={() => onNavigate('read')}
+        <a
+          href={`/${uiLang}/`}
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+              e.preventDefault();
+              onNavigate('read');
+            }
+          }}
           className={`group flex items-center gap-2 text-left font-serif text-base sm:text-lg font-bold tracking-tight transition-colors cursor-pointer ${brandTextClass}`}
           title="LingoTwice"
         >
@@ -162,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-xs"
           />
           <span className="whitespace-nowrap font-serif tracking-tight">LingoTwice</span>
-        </button>
+        </a>
       </div>
 
       {/* Zone 2: Smooth Horizontally scrollable tabs */}
@@ -200,10 +206,38 @@ export const Header: React.FC<HeaderProps> = ({
             if (tab === 'privacy') tabLabel = t.navPrivacy || 'Конфиденциальность';
             if (tab === 'terms') tabLabel = t.navTerms || 'Условия';
 
+            const isStaticLink =
+              tab === 'about' || tab === 'contact' || tab === 'privacy' || tab === 'terms';
+
+            if (isStaticLink) {
+              return (
+                <a
+                  key={tab}
+                  ref={(el) => {
+                    if (isActive) activeTabRef.current = el;
+                  }}
+                  href={`/${tab}.html`}
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault();
+                      onNavigate(tab);
+                    }
+                  }}
+                  className={`relative px-2.5 py-1 rounded-md transition-all whitespace-nowrap shrink-0 text-xs sm:text-sm cursor-pointer ${
+                    isActive ? activeTabClass : inactiveTabClass
+                  }`}
+                >
+                  {tabLabel}
+                </a>
+              );
+            }
+
             return (
               <button
                 key={tab}
-                ref={isActive ? activeTabRef : undefined}
+                ref={(el) => {
+                  if (isActive) activeTabRef.current = el;
+                }}
                 onClick={() => onNavigate(tab)}
                 className={`relative px-2.5 py-1 rounded-md transition-all whitespace-nowrap shrink-0 text-xs sm:text-sm cursor-pointer ${
                   isActive ? activeTabClass : inactiveTabClass
